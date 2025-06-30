@@ -1,0 +1,31 @@
+package com.ecommerce.multivendor.model;
+
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "Cart")
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
+public class Cart {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    Long id;
+    @OneToOne
+    User user;
+    @OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
+    Set<CartItem> cartItems = new HashSet<>();
+    double totalSellingPrice;
+    int totalItem;
+    int totalMrpPrice;
+    int discount;
+    String couponCode;
+}
