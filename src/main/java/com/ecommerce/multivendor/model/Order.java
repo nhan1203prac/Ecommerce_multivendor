@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "Order")
+@Table(name = "Orders")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Data
 @Builder
@@ -26,7 +26,7 @@ public class Order {
     @ManyToOne
     User user;
     Long sellerId;
-    @OneToMany(mappedBy = "Order", cascade = CascadeType.ALL,orphanRemoval = true)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL,orphanRemoval = true)
     List<OrderItem>orderItems = new ArrayList<>();
     @ManyToOne
     Address shippingAddress;

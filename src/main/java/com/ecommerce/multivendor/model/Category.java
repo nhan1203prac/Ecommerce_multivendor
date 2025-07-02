@@ -11,7 +11,7 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode
+
 public class Category {
 
     @Id
@@ -22,6 +22,7 @@ public class Category {
     @Column(unique = true)
     String categoryId;
     @ManyToOne
+    @JoinColumn(name = "parent_category_id")
     Category category;
     @NonNull
     Integer level;
