@@ -12,7 +12,7 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode
+@EqualsAndHashCode(exclude = "cart")
 public class CartItem {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

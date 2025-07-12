@@ -3,6 +3,7 @@ package com.ecommerce.multivendor.service.iml;
 import com.ecommerce.multivendor.config.JwtProvider;
 import com.ecommerce.multivendor.domain.AccountStatus;
 import com.ecommerce.multivendor.domain.USER_ROLE;
+import com.ecommerce.multivendor.exception.SellerException;
 import com.ecommerce.multivendor.model.Address;
 import com.ecommerce.multivendor.model.Seller;
 import com.ecommerce.multivendor.repository.AddressRepository;
@@ -23,7 +24,7 @@ public class SellerServiceIml implements SellerService {
     PasswordEncoder passwordEncoder;
     AddressRepository addressRepository;
     @Override
-    public Seller getSellerProfile(String jwt) throws Exception {
+    public Seller getSellerProfile(String jwt) throws SellerException {
         String email = JwtProvider.getEmailFromJwt(jwt);
 
         return this.getSellerByEmail(email);
@@ -53,15 +54,15 @@ public class SellerServiceIml implements SellerService {
     }
 
     @Override
-    public Seller getSellerById(Long id) throws Exception {
-        return sellerRepository.findById(id).orElseThrow(()->new Exception("Seller not found with id: "+id));
+    public Seller getSellerById(Long id) throws SellerException {
+        return sellerRepository.findById(id).orElseThrow(()->new SellerException("Seller not found with id: "+id));
     }
 
     @Override
-    public Seller getSellerByEmail(String email) throws Exception {
+    public Seller getSellerByEmail(String email) throws SellerException {
         Seller seller = sellerRepository.findByEmail(email);
         if(seller == null){
-            throw new Exception("Seller not found");
+            throw new SellerException("Seller not found with email "+email);
         }
         return seller;
     }

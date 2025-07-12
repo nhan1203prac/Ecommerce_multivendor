@@ -113,11 +113,14 @@ public class AuthServiceIml implements AuthService {
 
     private Authentication authentication(String email,String password) {
         UserDetails userDetails = customUserDetail.loadUserByUsername(email);
+        if(email.startsWith("seller_")){
+            email = email.substring("seller_".length());
+        }
         if(userDetails == null){
             throw new BadCredentialsException("Invalid email");
         }
         VerificationCode verificationCode = verificationCodeRepository.findByEmail(email);
-        if(verificationCode == null || verificationCode.getOtp() == null ||
+        if(verificationCode == null ||
                 !verificationCode.getOtp().equals(password)){
             throw new BadCredentialsException(("wrong otp"));
         }

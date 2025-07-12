@@ -14,7 +14,7 @@ import java.util.Set;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode
+
 public class Cart {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)

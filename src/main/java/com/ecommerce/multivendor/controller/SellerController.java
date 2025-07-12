@@ -2,7 +2,9 @@ package com.ecommerce.multivendor.controller;
 
 import com.ecommerce.multivendor.config.JwtProvider;
 import com.ecommerce.multivendor.domain.AccountStatus;
+import com.ecommerce.multivendor.exception.SellerException;
 import com.ecommerce.multivendor.model.Seller;
+import com.ecommerce.multivendor.model.SellerReport;
 import com.ecommerce.multivendor.model.VerificationCode;
 import com.ecommerce.multivendor.repository.SellerRepository;
 import com.ecommerce.multivendor.repository.VerificationCodeRepository;
@@ -12,6 +14,7 @@ import com.ecommerce.multivendor.response.ApiResponse;
 import com.ecommerce.multivendor.response.AuthResponse;
 import com.ecommerce.multivendor.service.AuthService;
 import com.ecommerce.multivendor.service.EmailService;
+import com.ecommerce.multivendor.service.SellerReportService;
 import com.ecommerce.multivendor.service.SellerService;
 import com.ecommerce.multivendor.untils.OtpUltill;
 import lombok.AccessLevel;
@@ -19,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,13 +30,14 @@ import java.util.List;
 @RestController
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
-@RequestMapping("/seller")
+@RequestMapping("/sellers")
 public class SellerController {
     SellerRepository sellerRepository;
     SellerService sellerService;
     VerificationCodeRepository verificationCodeRepository;
     AuthService authService;
     EmailService emailService;
+    SellerReportService sellerReportService;
 //    @PostMapping("/sent/login-otp")
 //    public ResponseEntity<ApiResponse> sentOtpHander(@RequestBody VerificationCode request) throws Exception {
 //        authService.sendEmailOtp(request.getEmail());
@@ -56,8 +61,8 @@ public class SellerController {
 //    verify email
     @PatchMapping("/verify/{otp}")
     public ResponseEntity<Seller> verifySellerEmail(@PathVariable("otp") String otp) throws Exception{
-        VerificationCode verificationCode = verificationCodeRepository.findByEmail(otp);
-        if(verificationCode != null || !verificationCode.getOtp().equals(otp)){
+        VerificationCode verificationCode = verificationCodeRepository.findByOtp(otp);
+        if(verificationCode == null || !verificationCode.getOtp().equals(otp)){
             throw new Exception("Wrong otp");
 
         }
@@ -74,14 +79,14 @@ public class SellerController {
         newVerificationCode.setEmail(savedSeller.getEmail());
         newVerificationCode.setOtp(otp);
         String subject = "Ecommerce multivendor";
-        String text = "Vefify your account using this link";
+        String text = "Vefify your account using this link: ";
         String frontend_url = "http://localhost:3000/verify-seller/";
         emailService.sendEmail(seller.getEmail(),newVerificationCode.getOtp(),subject,text+frontend_url);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedSeller);
 
     }
     @GetMapping("/{id}")
-    public ResponseEntity<Seller> getSellerById(@PathVariable("id") Long id) throws Exception{
+    public ResponseEntity<Seller> getSellerById(@PathVariable("id") Long id) throws SellerException {
         Seller seller = sellerService.getSellerById(id);
         return ResponseEntity.ok(seller);
     }
@@ -92,12 +97,13 @@ public class SellerController {
         Seller seller = sellerService.getSellerProfile(jwt);
         return ResponseEntity.ok(seller);
     }
-//    @GetMapping("/report")
-//    public ResponseEntity<Seller> getSellerReport(@RequestHeader("Authorization") String jwt) throws Exception{
+    @GetMapping("/report")
+    public ResponseEntity<SellerReport> getSellerReport(@RequestHeader("Authorization") String jwt) throws Exception{
 //        String email = JwtProvider.getEmailFromJwt(jwt);
-//        Seller seller = sellerService.getSellerByEmail(email);
-//
-//    }
+        Seller seller = sellerService.getSellerProfile(jwt);
+        SellerReport report = sellerReportService.getSellerReport(seller);
+        return ResponseEntity.ok(report);
+    }
 
     @GetMapping
     public ResponseEntity<List<Seller>> getAllSeller(@RequestParam(value = "status",required = false) AccountStatus status) throws Exception{
@@ -106,7 +112,7 @@ public class SellerController {
         return ResponseEntity.ok(sellers);
     }
 
-    @GetMapping
+    @PatchMapping
     public ResponseEntity<Seller> updateSeller(@RequestHeader("Authorization") String token,
                                                      @RequestBody Seller seller) throws Exception{
 
