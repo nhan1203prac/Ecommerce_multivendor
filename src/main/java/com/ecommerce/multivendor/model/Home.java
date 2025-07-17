@@ -8,8 +8,8 @@ import java.util.List;
 public class Home {
 
     private List<HomeCategory> grid;
-    private List<HomeCategorySection> shopByCategories;
-    private List<HomeCategorySection> electricCategories;
-    private List<HomeCategorySection> dealCategories;
+    private List<HomeCategory> shopByCategories;
+    private List<HomeCategory> electricCategories;
+    private List<HomeCategory> dealCategories;
     private List<Deal> deals;
 }
