@@ -19,7 +19,7 @@ import java.util.List;
 public class HomeCategoryController {
     HomeCategoryService homeCategoryService;
     HomeService homeService;
-    @PostMapping("home/categories")
+    @PostMapping("/home/categories")
     public ResponseEntity<Home> createHomeCategories(
             @RequestBody List<HomeCategory> homeCategories) {
         List<HomeCategory> categories = homeCategoryService.createHomeCategories(homeCategories);
@@ -27,7 +27,7 @@ public class HomeCategoryController {
         return new ResponseEntity<>(home, HttpStatus.ACCEPTED);
     }
 
-    @GetMapping("admin/home-category")
+    @GetMapping("/admin/home-category")
     public ResponseEntity<List<HomeCategory>> getHomeCategory(
            ) {
         List<HomeCategory> categories = homeCategoryService.getAllHomeCategories();
@@ -35,7 +35,7 @@ public class HomeCategoryController {
         return new ResponseEntity<>(categories, HttpStatus.OK);
     }
 
-    @GetMapping("admin/home-category/{id}")
+    @PatchMapping("/admin/home-category/{id}")
     public ResponseEntity<HomeCategory> updateHomeCategory(@PathVariable("id") Long id,
                                                            @RequestBody HomeCategory homeCategory
     ) throws Exception {

@@ -4,6 +4,7 @@ import com.ecommerce.multivendor.domain.OrderStatus;
 import com.ecommerce.multivendor.exception.SellerException;
 import com.ecommerce.multivendor.model.Order;
 import com.ecommerce.multivendor.model.Seller;
+import com.ecommerce.multivendor.response.ApiResponse;
 import com.ecommerce.multivendor.service.OrderService;
 import com.ecommerce.multivendor.service.SellerService;
 import lombok.AccessLevel;
@@ -37,6 +38,12 @@ public class SellerOrderController {
 
         return ResponseEntity.accepted().body(order);
 
+    }
+    @DeleteMapping("/{orderId}/delete")
+    public ResponseEntity<?> deleteOrderHandle(@RequestHeader("Authorization") String token,
+                                                         @PathVariable("orderId")Long orderId) throws Exception {
+        orderService.deleteOrderById(orderId);
+        return ResponseEntity.ok("Order deleted");
     }
 
 }

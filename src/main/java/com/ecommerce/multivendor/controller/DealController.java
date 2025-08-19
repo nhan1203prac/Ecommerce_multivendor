@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -36,6 +38,13 @@ public class DealController {
         ApiResponse apiResponse = new ApiResponse();
         apiResponse.setMessage("Deal deleted");
         return new ResponseEntity<>(apiResponse, HttpStatus.OK);
+    }
+
+    @GetMapping()
+    public ResponseEntity<List<Deal>> getAllDeal() throws Exception
+    {
+
+        return new ResponseEntity<>(dealService.getDeals(), HttpStatus.OK);
     }
 }
 

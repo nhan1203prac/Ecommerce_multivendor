@@ -17,11 +17,13 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
 @Service
+@Slf4j
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
 @RequiredArgsConstructor
 public class PaymentServiceIml implements PaymentService {
@@ -31,13 +33,14 @@ public class PaymentServiceIml implements PaymentService {
     PaymentOrderRepository paymentOrderRepository;
     OrderRepository orderRepository;
     @Override
-    public PaymentOrder createPaymentOrder(User user, Set<Order> orders) throws Exception {
+    public PaymentOrder createPaymentOrder(User user, Set<Order> orders,String paymentMethod) throws Exception {
         Long amount = orders.stream().mapToLong(order->(long) order.getTotalSellingPrice()).sum();
         PaymentOrder paymentOrder = new PaymentOrder();
         paymentOrder.setOrders(orders);
         paymentOrder.setUser(user);
         paymentOrder.setAmount(amount);
-
+        PaymentMethod method = PaymentMethod.valueOf(paymentMethod.toUpperCase());
+        paymentOrder.setPaymentMethod(method);
         return paymentOrderRepository.save(paymentOrder);
     }
 
@@ -48,7 +51,7 @@ public class PaymentServiceIml implements PaymentService {
 
     @Override
     public PaymentOrder getPaymentOrderByPaymentId(String paymentId) throws Exception {
-        PaymentOrder paymentOrder = getPaymentOrderByPaymentId(paymentId);
+        PaymentOrder paymentOrder = getPaymentOrderByOrderId(Long.parseLong(paymentId));
         if(paymentOrder==null){
             throw new Exception("Payment not found with payment id "+paymentId);
         }
@@ -66,6 +69,7 @@ public class PaymentServiceIml implements PaymentService {
                 Long amount = retrievedSession.getAmountTotal();
 
                 if(status.equals("complete")){
+                    log.info("Payment order completed {}");
                     Set<Order> orders = paymentOrder.getOrders();
                     for(Order order : orders){
                         order.setPaymentStatus(PaymentStatus.COMPLETED);
@@ -88,12 +92,12 @@ public class PaymentServiceIml implements PaymentService {
     public String createStripePaymentLink(User user, Long amount, Long orderId) throws Exception {
         Stripe.apiKey=stripeSecretKey;
 
-
+        log.info("amount {}", amount);
         SessionCreateParams params = SessionCreateParams.builder()
 //		        .setPaymentMethodTypes(Collections.singletonList("card")) // Phương thức thanh toán
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl("http://localhost:3000/payment-success/" + orderId)
-                .setCancelUrl("http://localhost:3000/payment-cancel")
+                .setSuccessUrl("http://localhost:5173/payment-success?orderId="+ orderId +"&paymentId={CHECKOUT_SESSION_ID}")
+                .setCancelUrl("http://localhost:5173/payment-cancel")
                 .addLineItem(
                         SessionCreateParams.LineItem.builder()
                                 .setQuantity(1L)

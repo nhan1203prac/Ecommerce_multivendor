@@ -6,10 +6,12 @@ import com.ecommerce.multivendor.model.*;
 import com.ecommerce.multivendor.repository.AddressRepository;
 import com.ecommerce.multivendor.repository.OrderItemRepository;
 import com.ecommerce.multivendor.repository.OrderRepository;
+import com.ecommerce.multivendor.response.ApiResponse;
 import com.ecommerce.multivendor.service.OrderService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -104,6 +106,17 @@ public class OrderServiceIml implements OrderService {
     @Override
     public OrderItem findByOrderId(Long id) throws Exception {
         return orderItemRepository.findById(id).orElseThrow(()->new Exception("Order item not found"));
+    }
+
+    @Override
+    @PreAuthorize("hasRole('SELLER')")
+    public void deleteOrderById(Long id) throws Exception {
+        Order order = findOrderById(id);
+        if(!order.getOrderStatus().equals(OrderStatus.PENDING)) {
+            throw new RuntimeException("Cannot delete order in current status");
+        }
+        orderRepository.delete(order);
+
     }
 }
 

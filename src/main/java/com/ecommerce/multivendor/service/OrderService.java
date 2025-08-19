@@ -2,6 +2,7 @@ package com.ecommerce.multivendor.service;
 
 import com.ecommerce.multivendor.domain.OrderStatus;
 import com.ecommerce.multivendor.model.*;
+import com.ecommerce.multivendor.response.ApiResponse;
 
 import java.util.List;
 import java.util.Set;
@@ -14,4 +15,5 @@ public interface OrderService {
     Order updateOrderStatus(Long id, OrderStatus status) throws Exception;
     Order cancelOrder(Long id,User user) throws Exception;
     OrderItem findByOrderId(Long id) throws Exception;
+    void deleteOrderById(Long id) throws Exception;
 }

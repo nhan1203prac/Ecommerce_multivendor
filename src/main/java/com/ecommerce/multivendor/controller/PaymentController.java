@@ -1,6 +1,7 @@
 package com.ecommerce.multivendor.controller;
 
 import com.ecommerce.multivendor.model.*;
+import com.ecommerce.multivendor.repository.CartRepository;
 import com.ecommerce.multivendor.repository.SellerRepository;
 import com.ecommerce.multivendor.response.ApiResponse;
 import com.ecommerce.multivendor.response.PaymentLinkResponse;
@@ -25,13 +26,17 @@ public class PaymentController {
     SellerRepository sellerRepository;
     SellerReportService sellerReportService;
     TransactionService transactionService;
+    CartRepository cartRepository;
     @GetMapping("{paymentOrderId}")
     public ResponseEntity<ApiResponse> paymentSuccessHandle(@PathVariable("paymentOrderId") String paymentOrderId,
                                                             @RequestParam("paymentId")String paymentId,
                                                             @RequestHeader("Authorization") String token) throws Exception {
         User user = userService.findUserByJwtToken(token);
         PaymentLinkResponse res = new PaymentLinkResponse();
-        PaymentOrder paymentOrder = paymentService.getPaymentOrderByPaymentId(paymentId);
+        PaymentOrder paymentOrder = paymentService.getPaymentOrderByPaymentId(paymentOrderId);
+        for(Order order: paymentOrder.getOrders() ){
+            Transaction createTransaction = transactionService.createTransaction(order);
+        }
         boolean paymentSuccess = paymentService.proceedPaymentOrder(paymentOrder,paymentId);
         if(paymentSuccess){
             for(Order order : paymentOrder.getOrders()){
@@ -42,6 +47,7 @@ public class PaymentController {
                 report.setTotalSales(report.getTotalSales() + order.getOrderItems().size());
                 sellerReportService.updateSellerReport(report);
             }
+
 
         }
         ApiResponse apiResponse = new ApiResponse();

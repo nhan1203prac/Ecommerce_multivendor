@@ -30,7 +30,7 @@ public class AdminCouponController {
                                             @RequestParam("orderValue") double orderValue,
                                             @RequestHeader("Authorization") String token) throws Exception {
         User user = userService.findUserByJwtToken(token);
-        Cart cart;
+        Cart cart;  
 
         if(apply.equals("true")){
             cart = couponService.appliCoupon(code, orderValue, user);

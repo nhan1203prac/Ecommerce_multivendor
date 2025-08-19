@@ -109,7 +109,8 @@ public class ProductServiceIml implements ProductService {
     }
 
     @Override
-    public Page<Product> getAllProduct(String category, String brand, String colors, String sizes, Integer minPrice, Integer maxPrice, Integer minDiscount, String sort, String stock, Integer pageNumber) {
+    public Page<Product> getAllProduct(String category, String brand, String colors, String sizes, Integer minPrice, Integer maxPrice,
+                                       Integer minDiscount, String sort, String stock, Integer pageNumber) {
         Specification<Product> spec = (root,query,builder) ->{
             List<Predicate> predicates = new ArrayList<>();
             if(category != null){

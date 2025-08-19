@@ -29,16 +29,16 @@ public class OrderController {
     PaymentService paymentService;
     @PostMapping
     public ResponseEntity<PaymentLinkResponse> createOrder(@RequestBody Address shippingAddress,
-                                             @RequestParam("paymentMethod") PaymentMethod paymentMethod,
+                                             @RequestParam("paymentMethod") String paymentMethod,
                                              @RequestHeader("Authorization") String jwt) throws Exception{
         User user = userService.findUserByJwtToken(jwt);
         Cart cart = cartService.findUserCart(user);
         Set<Order> orders = orderService.createOrder(user,shippingAddress,cart);
 
-        PaymentOrder paymentOrder = paymentService.createPaymentOrder(user,orders);
+        PaymentOrder paymentOrder = paymentService.createPaymentOrder(user,orders,paymentMethod);
 
         PaymentLinkResponse res = new PaymentLinkResponse();
-        if(paymentMethod.equals(PaymentMethod.STRIPE)){
+        if(paymentOrder.getPaymentMethod() == PaymentMethod.STRIPE){
             String paymentUrl = paymentService.createStripePaymentLink(user,
                     paymentOrder.getAmount(),
                     paymentOrder.getId());
