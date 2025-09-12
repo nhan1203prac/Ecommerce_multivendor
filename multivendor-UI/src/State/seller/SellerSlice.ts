@@ -1,0 +1,86 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { api } from "../../config/Api";
+
+export const fetchSellerProfile = createAsyncThunk("/sellers/fetchSellerProfile",
+    async(jwt:string,{rejectWithValue})=>{
+        try {
+            const response = await api.get("/sellers/profile",{
+                headers:{
+                    Authorization:`Bearer ${jwt}` 
+                }
+            })
+            console.log("fetch seller profile ",response.data)
+            return response.data
+        } catch (error) {
+            console.log("error ",error)   
+        }
+    }
+)
+
+export const fetchSellerReport = createAsyncThunk("/sellers/report",
+    async(jwt:string,{rejectWithValue})=>{
+        try {
+            const response = await api.get("/sellers/report",{
+                headers:{
+                    Authorization:`Bearer ${jwt}` 
+                }
+            })
+            console.log("fetch seller report ",response.data)
+            return response.data
+        } catch (error) {
+            console.log("error ",error)   
+        }
+    }
+)
+interface SellerState{
+    sellers:any[],
+    selectedSeller:any,
+    profile:any,
+    report:any,
+    loading:boolean,
+    error:any,
+}
+
+const initialState:SellerState = {
+    sellers:[],
+    selectedSeller:null,
+    profile:null,
+    report:null,
+    loading:false,
+    error:null,
+}
+
+const sellerSlice = createSlice({
+    name:"sellers",
+    initialState,
+    reducers:{},
+    extraReducers:(builder)=>{
+        builder
+        .addCase(fetchSellerProfile.pending,(state)=>{
+            state.loading=true
+        })
+        .addCase(fetchSellerProfile.fulfilled,(state,action)=>{
+            state.profile=action.payload
+        })
+        .addCase(fetchSellerProfile.rejected,(state,action)=>{
+            state.loading=false
+            state.error = action.payload
+        })
+
+    builder
+        .addCase(fetchSellerReport.pending,(state)=>{
+            state.loading = true,
+            state.error = null
+        })
+        .addCase(fetchSellerReport.fulfilled,(state,action)=>{
+            state.report = action.payload,
+            state.loading = false
+        })
+        .addCase(fetchSellerReport.rejected,(state,action)=>{
+            state.loading=false,
+            state.error = action.payload
+        })
+    }
+})
+
+export default sellerSlice.reducer;
